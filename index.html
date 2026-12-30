@@ -15,7 +15,7 @@
       --muted: #555555;
       --subtle: #E5E3DC;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,7 +34,7 @@
     .nav-wrap {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 50;
       background: var(--ink);
       color: #FFFFFF;
       border-bottom: 2px solid var(--accent);
@@ -67,6 +67,7 @@
       display: flex;
       align-items: center;
       gap: 18px;
+      flex-shrink: 0;
     }
     .nav-links {
       display: flex;
@@ -77,21 +78,27 @@
     }
     .nav-links a:hover { color: var(--accent); }
     .lang-group {
+      position: relative;
+      z-index: 60;
       display: flex;
+      flex-shrink: 0;
       border: 1.5px solid #444444;
       background: #1A1A1A;
+      pointer-events: auto;
     }
     .lang-btn {
       border: none;
       border-right: 1px solid #444444;
       background: transparent;
       color: #D4D4D4;
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      pointer-events: auto;
     }
     .lang-btn:last-child { border-right: none; }
+    .lang-btn:hover { color: #FFFFFF; }
     .lang-btn.active { background: var(--accent); color: #FFFFFF; }
 
     /* Hero */
@@ -151,11 +158,6 @@
       box-shadow: 4px 4px 0 var(--ink);
     }
     .btn-primary:hover { background: var(--accent-hover); }
-    .btn-dark {
-      background: var(--ink);
-      color: #FFFFFF;
-      box-shadow: 4px 4px 0 var(--accent);
-    }
     .btn-ghost {
       background: var(--card);
       color: var(--ink);
@@ -540,22 +542,21 @@
           <a href="#features" data-i18n="navFeatures">功能</a>
           <a href="#pricing" data-i18n="navPricing">定价与核销</a>
           <a href="#faq" data-i18n="navFaq">常见问题</a>
-          <a href="privacy.html" data-i18n="navPrivacy">隐私政策</a>
+          <a href="privacy.html" class="privacy-link" data-i18n="navPrivacy">隐私政策</a>
         </nav>
         <div class="lang-group" role="group" aria-label="Language">
-          <button class="lang-btn active" data-lang="zh-CN">简</button>
-          <button class="lang-btn" data-lang="zh-TW">繁</button>
-          <button class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn active" data-lang="zh-CN">简</button>
+          <button type="button" class="lang-btn" data-lang="zh-TW">繁</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero -->
     <section class="hero">
       <div class="container">
-        <div class="eyebrow" data-i18n="heroBadge">CHROME EXTENSION · LOCAL-FIRST · ON-CHAIN PRO</div>
+        <div class="eyebrow" data-i18n="heroBadge">CHROME 插件 · 本地优先 · 链上核销 PRO</div>
         <h1 data-i18n="heroTitle">安全批量清理 X（Twitter）历史推文、转推与关注列表</h1>
         <p class="hero-sub" data-i18n="heroSub">
           纯浏览器本地运行，无需交出 X 密码或申请 API 密钥。免费版每日 50 次额度；Pro 通行证支持 BSC / Base / Polygon 直转 3 USDT 或 USDC，填入交易哈希自动核销解锁 30 天无限清理。
@@ -572,7 +573,6 @@
       </div>
     </section>
 
-    <!-- Features -->
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
@@ -606,7 +606,6 @@
       </div>
     </section>
 
-    <!-- Pricing & On-chain Verification -->
     <section id="pricing" class="section">
       <div class="container">
         <div class="section-head">
@@ -617,7 +616,6 @@
         </div>
 
         <div class="pricing-grid">
-          <!-- Free Plan -->
           <div class="price-card">
             <div class="plan-top">
               <span class="plan-name">FREE</span>
@@ -637,7 +635,6 @@
             <a href="https://github.com/NeroYauRopz/Tweet-Cleaner" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:auto;" data-i18n="freeBtn">安装插件免费使用</a>
           </div>
 
-          <!-- Pro Plan -->
           <div class="price-card pro">
             <div class="plan-top">
               <span class="plan-name">PRO PASS</span>
@@ -709,7 +706,6 @@
           </div>
         </div>
 
-        <!-- 3-step guide -->
         <div class="steps-grid">
           <div class="step-box">
             <span class="step-idx">STEP 01</span>
@@ -730,7 +726,6 @@
       </div>
     </section>
 
-    <!-- FAQ -->
     <section id="faq" class="section">
       <div class="container">
         <div class="section-head">
@@ -745,4 +740,269 @@
             <summary data-i18n="q1">需要连接 MetaMask 或授权签名吗？</summary>
             <p data-i18n="a1">不需要。本插件采用纯链上转账 + TXID 校验方案，不调用任何钱包连接弹窗，也不要求任何代币授权（Approve）或签名，不接触你的私钥与助记词。</p>
           </details>
-          <details class="faq-
+          <details class="faq-item">
+            <summary data-i18n="q2">30 天到期后会自动扣费吗？</summary>
+            <p data-i18n="a2">不会。加密转账无法静默扣款，30 天通行证到期后会自动回退到每日 50 次的免费额度；需要继续使用时再转账并核销新的 TXID 即可。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q3">换电脑、重装浏览器或清除缓存后，原 TXID 还能用吗？</summary>
+            <p data-i18n="a3">为防止同一交易哈希被他人盗用，每笔 TXID 核销时会绑定当前浏览器的匿名设备 ID（deviceId）。同一浏览器有效期内可重复核销恢复；如因换设备或重装浏览器无法恢复，请附带 TXID 与截图发邮件至 nerottf@gmail.com 人工协助。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q4">不小心少转了手续费，或者在 Base 转了 USDT 怎么办？</summary>
+            <p data-i18n="a4">如果实际到账低于 2.95 U，或在 Base 链转入了 USDT、或在 Polygon 转入了旧版跨链 USDC.e 导致自动核销未通过，请发送邮件至 nerottf@gmail.com 并附上链名称与 TXID，我们会在人工查链确认后为你放行。</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="q5">核销时插件会读取我的 X 账号或推文吗？</summary>
+            <p data-i18n="a5">不会。核销接口仅接收你主动提交的网络名称、公开交易哈希和随机生成的匿名设备 UUID，用于验证链上转账与有效期，不会读取或上传任何 X 凭证、Cookie、关注列表或推文内容。详见隐私政策。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>© 2026 Tweet Cleaner · <a href="mailto:nerottf@gmail.com" style="text-decoration:underline;">nerottf@gmail.com</a></div>
+      <div class="footer-links">
+        <a href="#pricing" data-i18n="navPricing">定价与核销</a>
+        <a href="privacy.html" class="privacy-link" data-i18n="navPrivacy">隐私政策</a>
+        <a href="https://github.com/NeroYauRopz/Tweet-Cleaner" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const WALLET_ADDRESS = "0xB0146807056862761c9F264e251c15883b6cC8F6";
+      const STORAGE_KEY = "tc_site_lang";
+
+      const I18N = {
+        "zh-CN": {
+          pageTitle: "Tweet Cleaner — 本地优先 X（Twitter）清理插件",
+          navFeatures: "功能",
+          navPricing: "定价与核销",
+          navFaq: "常见问题",
+          navPrivacy: "隐私政策",
+          heroBadge: "CHROME 插件 · 本地优先 · 链上核销 PRO",
+          heroTitle: "安全批量清理 X（Twitter）历史推文、转推与关注列表",
+          heroSub: "纯浏览器本地运行，无需交出 X 密码或申请 API 密钥。免费版每日 50 次额度；Pro 通行证支持 BSC / Base / Polygon 直转 3 USDT 或 USDC，填入交易哈希自动核销解锁 30 天无限清理。",
+          heroCtaPrimary: "升级 Pro（3 USDT/USDC · 30 天）",
+          heroCtaSecondary: "查看 GitHub 仓库 ↗",
+          meta1: "不上传 X 账号数据与推文内容",
+          meta2: "拟人化随机冷却，降低风控风险",
+          meta3: "无需连接钱包、无需授权签名、非自动续费",
+          featTag: "CORE FEATURES",
+          featTitle: "专为日常 X 账号整理设计的控制面板",
+          f1Title: "批量清理推文与取消转推",
+          f1Desc: "直接在 X 网页版悬浮面板中一键启动批量删除历史推文与撤销转推，过程实时可视化，可随时暂停或继续。",
+          f2Title: "智能批量取关（互关保护）",
+          f2Desc: "按页面状态识别已关注账号，支持跳过互相关注的好友，帮你干净利落地整理时间线与关注名单。",
+          f3Title: "拟人化防封冷却节奏",
+          f3Desc: "内置随机操作间隔与节奏控制；升级 Pro 后可解锁自定义冷却时间，在效率与账号安全间灵活平衡。",
+          f4Title: "本地执行与多语言界面",
+          f4Desc: "清理逻辑完全在你当前打开的浏览器标签页内运行，原生支持简体中文、繁體中文与 English 一键切换。",
+          priceTag: "PRICING & ON-CHAIN PASS",
+          priceTitle: "简单透明，3 USDT / USDC 畅享 30 天 Pro",
+          freeChip: "永久免费",
+          freeUnit: "/ 无需付款",
+          freeNote: "适合轻量级日常账号清理，装好即用。",
+          freeL1: "每日 50 次共享清理额度（推文 + 转推 + 取关）",
+          freeL2: "支持互关保护与悬浮控制面板",
+          freeL3: "基础拟人化防封冷却节奏",
+          freeL4: "本地浏览器运行，不上传 X 账号数据",
+          freeBtn: "安装插件免费使用",
+          proChip: "链上直转 · 自动核销",
+          proUnit: "USDT 或 USDC / 30 天（到期不自动扣费）",
+          proNote: "单次转账解锁 30 天完整功能，无需信用卡、无需连接钱包授权。",
+          proL1: "无限次清理推文、撤销转推与批量取关",
+          proL2: "解锁自定义冷却延迟参数",
+          proL3: "提交交易哈希（TXID）自动查链秒开权限",
+          proL4: "0 平台附加手续费（仅需极低链上 Gas）",
+          addrLabel: "EVM 统一收款地址（BSC / Base / Polygon）",
+          copyBtn: "复制地址",
+          copiedBtn: "已复制",
+          thChain: "网络",
+          thToken: "支持代币",
+          thGas: "参考 Gas",
+          gasLow: "极低（通常几美分）",
+          gasUltra: "极低（通常 < $0.01）",
+          gasLow2: "极低（通常几美分内）",
+          baseOnly: "仅限 USDC (Native)",
+          payWarn: "重要提示：① 核销门槛为实际到账 ≥ 2.95 U（已预留 0.05 U 尾数容差）；若从交易所提币，请确保扣除提币费后到账达标。② Base 网络目前仅自动校验 Native USDC，请勿在 Base 转入 USDT。",
+          contractsSummary: "查看已支持的官方稳定币合约地址",
+          s1Title: "转账 3 USDT / USDC",
+          s1Desc: "复制上方收款地址，选择 BSC、Base（仅 USDC）或 Polygon 网络向该地址转入 3 U。",
+          s2Title: "复制交易哈希（TXID）",
+          s2Desc: "等待链上确认成功后，在钱包或交易所提币详情中复制 0x 开头的 66 位交易哈希。",
+          s3Title: "插件弹窗内一键核销",
+          s3Desc: "点击浏览器右上角 Tweet Cleaner 图标，选对网络、粘贴 TXID 并点击「核销」，自动解锁 30 天 Pro。",
+          faqTitle: "常见问题",
+          q1: "需要连接 MetaMask 或授权签名吗？",
+          a1: "不需要。本插件采用纯链上转账 + TXID 校验方案，不调用任何钱包连接弹窗，也不要求任何代币授权（Approve）或签名，不接触你的私钥与助记词。",
+          q2: "30 天到期后会自动扣费吗？",
+          a2: "不会。加密转账无法静默扣款，30 天通行证到期后会自动回退到每日 50 次的免费额度；需要继续使用时再转账并核销新的 TXID 即可。",
+          q3: "换电脑、重装浏览器或清除缓存后，原 TXID 还能用吗？",
+          a3: "为防止同一交易哈希被他人盗用，每笔 TXID 核销时会绑定当前浏览器的匿名设备 ID（deviceId）。同一浏览器有效期内可重复核销恢复；如因换设备或重装浏览器无法恢复，请附带 TXID 与截图发邮件至 nerottf@gmail.com 人工协助。",
+          q4: "不小心少转了手续费，或者在 Base 转了 USDT 怎么办？",
+          a4: "如果实际到账低于 2.95 U，或在 Base 链转入了 USDT、或在 Polygon 转入了旧版跨链 USDC.e 导致自动核销未通过，请发送邮件至 nerottf@gmail.com 并附上链名称与 TXID，我们会在人工查链确认后为你放行。",
+          q5: "核销时插件会读取我的 X 账号或推文吗？",
+          a5: "不会。核销接口仅接收你主动提交的网络名称、公开交易哈希和随机生成的匿名设备 UUID，用于验证链上转账与有效期，不会读取或上传任何 X 凭证、Cookie、关注列表或推文内容。详见隐私政策。"
+        },
+        "zh-TW": {
+          pageTitle: "Tweet Cleaner — 本地優先 X（Twitter）清理擴充功能",
+          navFeatures: "功能",
+          navPricing: "定價與核銷",
+          navFaq: "常見問題",
+          navPrivacy: "隱私政策",
+          heroBadge: "CHROME 擴充功能 · 本地優先 · 鏈上核銷 PRO",
+          heroTitle: "安全批次清理 X（Twitter）歷史貼文、轉推與跟隨名單",
+          heroSub: "純瀏覽器本地運行，無需交出 X 密碼或申請 API 金鑰。免費版每日 50 次額度；Pro 通行證支援 BSC / Base / Polygon 直轉 3 USDT 或 USDC，填入交易雜湊自動核銷解鎖 30 天無限清理。",
+          heroCtaPrimary: "升級 Pro（3 USDT/USDC · 30 天）",
+          heroCtaSecondary: "查看 GitHub 倉庫 ↗",
+          meta1: "不上傳 X 帳號資料與貼文內容",
+          meta2: "擬人化隨機冷卻，降低風控風險",
+          meta3: "無需連接錢包、無需授權簽名、非自動續費",
+          featTag: "CORE FEATURES",
+          featTitle: "專為日常 X 帳號整理設計的控制面板",
+          f1Title: "批次清理貼文與取消轉推",
+          f1Desc: "直接在 X 網頁版懸浮面板中一鍵啟動批次刪除歷史貼文與撤銷轉推，過程即時視覺化，可隨時暫停或繼續。",
+          f2Title: "智慧批次退追（互關保護）",
+          f2Desc: "依頁面狀態識別已跟隨帳號，支援跳過互相關注的好友，幫你乾淨俐落地整理時間軸與名單。",
+          f3Title: "擬人化防封冷卻節奏",
+          f3Desc: "內建隨機操作間隔與節奏控制；升級 Pro 後可解鎖自訂冷卻時間，在效率與帳號安全間靈活平衡。",
+          f4Title: "本地執行與多語言介面",
+          f4Desc: "清理邏輯完全在你目前開啟的瀏覽器分頁內運行，原生支援簡體中文、繁體中文與 English 一鍵切換。",
+          priceTag: "PRICING & ON-CHAIN PASS",
+          priceTitle: "簡單透明，3 USDT / USDC 暢享 30 天 Pro",
+          freeChip: "永久免費",
+          freeUnit: "/ 無需付款",
+          freeNote: "適合輕量級日常帳號清理，裝好即用。",
+          freeL1: "每日 50 次共享清理額度（貼文 + 轉推 + 退追）",
+          freeL2: "支援互關保護與懸浮控制面板",
+          freeL3: "基礎擬人化防封冷卻節奏",
+          freeL4: "本地瀏覽器運行，不上傳 X 帳號資料",
+          freeBtn: "安裝外掛免費使用",
+          proChip: "鏈上直轉 · 自動核銷",
+          proUnit: "USDT 或 USDC / 30 天（到期不自動扣費）",
+          proNote: "單次轉帳解鎖 30 天完整功能，無需信用卡、無需連接錢包授權。",
+          proL1: "無限次清理貼文、撤銷轉推與批次退追",
+          proL2: "解鎖自訂冷卻延遲參數",
+          proL3: "提交交易雜湊（TXID）自動查鏈秒開權限",
+          proL4: "0 平台附加手續費（僅需極低鏈上 Gas）",
+          addrLabel: "EVM 統一收款地址（BSC / Base / Polygon）",
+          copyBtn: "複製地址",
+          copiedBtn: "已複製",
+          thChain: "網路",
+          thToken: "支援代幣",
+          thGas: "參考 Gas",
+          gasLow: "極低（通常幾美分）",
+          gasUltra: "極低（通常 < $0.01）",
+          gasLow2: "極低（通常幾美分內）",
+          baseOnly: "僅限 USDC (Native)",
+          payWarn: "重要提示：① 核銷門檻為實際到帳 ≥ 2.95 U（已預留 0.05 U 尾數容差）；若從交易所提幣，請確保扣除提幣費後到帳達標。② Base 網路目前僅自動驗證 Native USDC，請勿在 Base 轉入 USDT。",
+          contractsSummary: "查看已支援的官方穩定幣合約地址",
+          s1Title: "轉帳 3 USDT / USDC",
+          s1Desc: "複製上方收款地址，選擇 BSC、Base（僅 USDC）或 Polygon 網路向該地址轉入 3 U。",
+          s2Title: "複製交易雜湊（TXID）",
+          s2Desc: "等待鏈上確認成功後，在錢包或交易所提幣詳情中複製 0x 開頭的 66 位交易雜湊。",
+          s3Title: "擴充功能彈窗內一鍵核銷",
+          s3Desc: "點擊瀏覽器右上角 Tweet Cleaner 圖示，選對網路、貼上 TXID 並點擊「核銷」，自動解鎖 30 天 Pro。",
+          faqTitle: "常見問題",
+          q1: "需要連接 MetaMask 或授權簽名嗎？",
+          a1: "不需要。本外掛採用純鏈上轉帳 + TXID 驗證方案，不呼叫任何錢包連接彈窗，也不要求任何代幣授權（Approve）或簽名，不接觸你的私鑰與助記詞。",
+          q2: "30 天到期後會自動扣費嗎？",
+          a2: "不會。加密轉帳無法靜默扣款，30 天通行證到期後會自動退回每日 50 次的免費額度；需要繼續使用時再轉帳並核銷新的 TXID 即可。",
+          q3: "換電腦、重裝瀏覽器或清除快取後，原 TXID 還能用嗎？",
+          a3: "為防止同一交易雜湊被他人盜用，每筆 TXID 核銷時會綁定目前瀏覽器的匿名裝置 ID（deviceId）。同一瀏覽器有效期內可重複核銷恢復；如因換裝置或重裝瀏覽器無法恢復，請附帶 TXID 與截圖寄信至 nerottf@gmail.com 人工協助。",
+          q4: "不小心少轉了手續費，或在 Base 轉了 USDT 怎麼辦？",
+          a4: "若實際到帳低於 2.95 U，或在 Base 鏈轉入了 USDT、或在 Polygon 轉入了舊版跨鏈 USDC.e 導致自動核銷未通過，請寄信至 nerottf@gmail.com 並附上鏈名稱與 TXID，我們會在人工查鏈確認後為你開通。",
+          q5: "核銷時外掛會讀取我的 X 帳號或貼文嗎？",
+          a5: "不會。核銷介面僅接收你主動提交的網路名稱、公開交易雜湊與隨機產生的匿名裝置 UUID，用於驗證鏈上轉帳與有效期，不會讀取或上傳任何 X 憑證、Cookie、跟隨名單或貼文內容。詳見隱私政策。"
+        },
+        en: {
+          pageTitle: "Tweet Cleaner — Local-First X Cleanup Extension",
+          navFeatures: "Features",
+          navPricing: "Pricing & Verify",
+          navFaq: "FAQ",
+          navPrivacy: "Privacy",
+          heroBadge: "CHROME EXTENSION · LOCAL-FIRST · ON-CHAIN PRO",
+          heroTitle: "Safely bulk-clean X (Twitter) posts, reposts, and following lists",
+          heroSub: "Runs locally in your browser—no X password or API key needed. Free tier includes 50 daily actions. Upgrade to a 30-day Pro Pass with a direct 3 USDT/USDC transfer on BSC, Base, or Polygon and verify automatically via TXID.",
+          heroCtaPrimary: "Get Pro (3 USDT/USDC · 30 Days)",
+          heroCtaSecondary: "View GitHub Repo ↗",
+          meta1: "No X credentials or posts uploaded",
+          meta2: "Randomized pacing to reduce account risk",
+          meta3: "No wallet connect, no signatures, no auto-renewal",
+          featTag: "CORE FEATURES",
+          featTitle: "A clean floating control deck built for X housekeeping",
+          f1Title: "Bulk delete posts & undo reposts",
+          f1Desc: "Start cleaning posts and reposts right from the floating deck on X Web, with live progress and pause/resume controls.",
+          f2Title: "Smart unfollow with mutual protection",
+          f2Desc: "Automatically detects mutual follows on the page so you can skip friends while clearing inactive or unwanted accounts.",
+          f3Title: "Human-like pacing & cooldowns",
+          f3Desc: "Uses randomized intervals between actions. Pro unlocks customizable cooldown delays to balance speed and safety.",
+          f4Title: "Local execution & tri-lingual UI",
+          f4Desc: "All cleanup actions execute inside your active browser tab, with instant switching between English, Simplified, and Traditional Chinese.",
+          priceTag: "PRICING & ON-CHAIN PASS",
+          priceTitle: "Simple pricing: 3 USDT / USDC for 30 days of Pro",
+          freeChip: "FREE FOREVER",
+          freeUnit: "/ no payment needed",
+          freeNote: "Great for light daily cleanups right out of the box.",
+          freeL1: "50 shared actions per day (posts + reposts + unfollows)",
+          freeL2: "Mutual-follow protection & floating control deck",
+          freeL3: "Built-in randomized pacing delays",
+          freeL4: "Runs locally without uploading X account data",
+          freeBtn: "Install & Use Free",
+          proChip: "ON-CHAIN · AUTO-VERIFIED",
+          proUnit: "USDT or USDC / 30 days (no auto-charge)",
+          proNote: "One-time transfer for 30 days of full access. No credit card or wallet approval required.",
+          proL1: "Unlimited posts deletion, repost undo & unfollowing",
+          proL2: "Custom cooldown delay settings",
+          proL3: "Instant automatic activation via transaction hash (TXID)",
+          proL4: "0% platform fee (only minimal network gas)",
+          addrLabel: "Unified EVM Receiving Address (BSC / Base / Polygon)",
+          copyBtn: "Copy",
+          copiedBtn: "Copied",
+          thChain: "Network",
+          thToken: "Accepted Tokens",
+          thGas: "Est. Gas",
+          gasLow: "Very low (a few cents)",
+          gasUltra: "Very low (< $0.01 typical)",
+          gasLow2: "Very low (under a few cents)",
+          baseOnly: "USDC only (Native)",
+          payWarn: "Important: (1) At least 2.95 U must arrive on-chain (0.05 U buffer included). When withdrawing from an exchange, make sure the net amount after withdrawal fees meets 2.95 U. (2) Base currently verifies Native USDC only—do not send USDT on Base.",
+          contractsSummary: "View supported stablecoin contract addresses",
+          s1Title: "Send 3 USDT / USDC",
+          s1Desc: "Copy the receiving address above and send 3 U on BSC, Base (USDC only), or Polygon.",
+          s2Title: "Copy the TX Hash (TXID)",
+          s2Desc: "Once confirmed on-chain, copy the 66-character 0x transaction hash from your wallet or exchange.",
+          s3Title: "Verify inside the extension popup",
+          s3Desc: "Open Tweet Cleaner from your toolbar, select the matching chain, paste the TXID, and click Verify to unlock 30 days of Pro.",
+          faqTitle: "Frequently Asked Questions",
+          q1: "Do I need to connect MetaMask or sign an approval?",
+          a1: "No. Payment uses a plain stablecoin transfer plus TXID verification. There are no wallet-connect prompts, token approvals (Approve), signatures, or seed-phrase requests.",
+          q2: "Will I be charged automatically after 30 days?",
+          a2: "No. Crypto transfers cannot auto-charge. After 30 days, the extension reverts to the 50/day free quota until you choose to send and verify a new TXID.",
+          q3: "Can I reuse the same TXID on a new computer or after clearing browser data?",
+          a3: "To prevent TXID sharing, each verified hash is bound to an anonymous browser deviceId. Within the same browser profile it can restore your active pass. If you switch devices or reinstall, email nerottf@gmail.com with your TXID for manual help.",
+          q4: "What if withdrawal fees made the net amount under 2.95 U, or I sent USDT on Base?",
+          a4: "If net received is below 2.95 U, or if you sent USDT on Base or legacy bridged USDC.e on Polygon, email nerottf@gmail.com with your network and TXID so we can verify and activate manually.",
+          q5: "Does verification read my X account or tweets?",
+          a5: "No. Verification sends only the chain name, the public TXID you paste, and a randomly generated anonymous device UUID to confirm the transfer and expiration date. See our Privacy Policy for full details."
+        }
+      };
+
+      function safeGetStorage(key) {
+        try { return window.localStorage.getItem(key); } catch { return null; }
+      }
+
+      function safeSetStorage(key, value) {
+        try { window.localStorage.setItem(key, value); } catch {}
+      }
+
+      function normalizeLang(raw) {
+        if (!raw) return null;
+        const v = String(raw).trim().toLowerCase();
+        if (v === "zh-tw" || v === "zh-hk" || v === "zh-mo" || v === "zh-hant") return "zh-TW";
+        if (v === "zh-cn" || v === "zh-sg" || v === "zh-hans" || v ===
