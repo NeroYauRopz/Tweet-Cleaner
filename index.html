@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tweet Cleaner — Safely Batch Clean X (Twitter) Tweets &amp; Following</title>
-  <meta name="description" content="Safely batch delete X (Twitter) tweets, undo reposts, and unfollow accounts with human-like random delays. 100% local Chrome extension." />
+  <title>Tweet Cleaner — Local-First X Cleanup Extension</title>
+  <meta name="description" content="Local-first Chrome extension for safely cleaning X (Twitter) posts, reposts, and following lists with randomized anti-ban pacing and on-chain USDT/USDC Pro verification." />
   <style>
     :root {
       --bg: #F7F6F2;
       --ink: #111111;
       --accent: #FF4F28;
-      --white: #FFFFFF;
+      --accent-hover: #E6421E;
+      --card: #FFFFFF;
       --muted: #555555;
-      --line: #111111;
+      --subtle: #E5E3DC;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     }
@@ -24,386 +25,506 @@
       color: var(--ink);
       font-family: var(--sans);
       line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 
-    /* 顶部导航栏 */
-    header {
+    /* Top Nav */
+    .nav-wrap {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 20;
       background: var(--ink);
-      color: var(--white);
-      border-bottom: 3px solid var(--accent);
+      color: #FFFFFF;
+      border-bottom: 2px solid var(--accent);
     }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 64px;
+      height: 62px;
       gap: 16px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      text-decoration: none;
-      color: var(--white);
       font-weight: 800;
-      font-size: 17px;
+      font-size: 16px;
       letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .ver-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #3A3A3A;
+      color: #D4D4D4;
+      padding: 1px 6px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
     }
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 20px;
-      font-size: 13.5px;
-      font-weight: 600;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 700;
     }
-    .nav-links a {
-      color: #D4D4D4;
-      text-decoration: none;
-    }
-    .nav-links a:hover { color: var(--white); }
-    .lang-switch {
-      display: inline-flex;
+    .nav-links a:hover { color: var(--accent); }
+    .lang-group {
+      display: flex;
       border: 1.5px solid #444444;
-      background: #1C1C1C;
+      background: #1A1A1A;
     }
     .lang-btn {
       border: none;
+      border-right: 1px solid #444444;
       background: transparent;
-      color: #BBBBBB;
-      font-family: var(--mono);
-      font-size: 11.5px;
+      color: #D4D4D4;
+      padding: 4px 8px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
       cursor: pointer;
     }
-    .lang-btn.active {
-      background: var(--accent);
-      color: var(--white);
-    }
+    .lang-btn:last-child { border-right: none; }
+    .lang-btn.active { background: var(--accent); color: #FFFFFF; }
 
-    /* Hero 区块 */
+    /* Hero */
     .hero {
-      padding: 72px 0 64px;
-      border-bottom: 2px solid var(--line);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 40px;
-      align-items: center;
+      padding: 64px 0 52px;
+      border-bottom: 1.5px solid var(--ink);
     }
     .eyebrow {
       display: inline-block;
       font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.06em;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 14px;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 4px 10px;
+      margin-bottom: 20px;
+      box-shadow: 3px 3px 0 var(--ink);
     }
     .hero h1 {
-      font-size: clamp(34px, 5vw, 52px);
+      font-size: clamp(32px, 5vw, 52px);
       font-weight: 900;
-      line-height: 1.08;
+      line-height: 1.12;
       letter-spacing: -0.03em;
+      max-width: 780px;
       margin-bottom: 18px;
     }
-    .hero p {
-      font-size: 16.5px;
+    .hero-sub {
+      font-size: 17px;
       color: var(--muted);
-      max-width: 540px;
+      max-width: 650px;
       margin-bottom: 28px;
     }
-    .cta-group {
+    .cta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
+      align-items: center;
     }
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      padding: 13px 22px;
+      padding: 12px 20px;
       font-size: 14px;
       font-weight: 800;
-      text-decoration: none;
-      border: 2px solid var(--line);
+      border: 1.5px solid var(--ink);
       cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
+    .btn:active { transform: translate(1px, 1px); }
     .btn-primary {
       background: var(--accent);
-      color: var(--white);
+      color: #FFFFFF;
       box-shadow: 4px 4px 0 var(--ink);
     }
-    .btn-primary:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: 5px 5px 0 var(--ink);
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 4px 4px 0 var(--accent);
     }
-    .btn-secondary {
-      background: var(--white);
+    .btn-ghost {
+      background: var(--card);
       color: var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
     }
-    .btn-secondary:hover {
-      background: var(--ink);
-      color: var(--white);
-    }
+    .btn-ghost:hover { background: var(--ink); color: #FFFFFF; }
 
-    /* Hero 右侧瑞士控制台示意卡片 */
-    .mock-deck {
-      background: var(--white);
-      border: 2px solid var(--line);
-      box-shadow: 8px 8px 0 var(--ink);
-      overflow: hidden;
-    }
-    .mock-top {
-      background: var(--ink);
-      color: var(--white);
-      padding: 11px 14px;
+    .hero-meta {
+      margin-top: 26px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .mock-tag {
-      font-family: var(--mono);
-      font-size: 10.5px;
-      padding: 2px 6px;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-    }
-    .mock-body { padding: 18px; }
-    .mock-stat {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 10px;
-      font-family: var(--mono);
-    }
-    .mock-stat strong { font-size: 30px; letter-spacing: -0.04em; }
-    .mock-bar {
-      height: 8px;
-      background: #E5E3DC;
-      margin-bottom: 16px;
-    }
-    .mock-bar span {
-      display: block;
-      width: 68%;
-      height: 100%;
-      background: var(--accent);
-    }
-    .mock-rows {
-      border-top: 1.5px solid var(--line);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-    .mock-row {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 12px;
-    }
-    .mock-row b { color: var(--accent); }
-
-    /* 通用区块 */
-    section {
-      padding: 64px 0;
-      border-bottom: 2px solid var(--line);
-    }
-    .sec-head {
-      margin-bottom: 32px;
-    }
-    .sec-num {
+      flex-wrap: wrap;
+      gap: 16px 26px;
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
+      color: #333333;
+    }
+    .hero-meta span::before {
+      content: "■ ";
       color: var(--accent);
+    }
+
+    /* Sections */
+    .section {
+      padding: 56px 0;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .section-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       display: block;
       margin-bottom: 6px;
     }
-    .sec-head h2 {
-      font-size: 28px;
+    .section-title {
+      font-size: clamp(24px, 3vw, 32px);
       font-weight: 900;
       letter-spacing: -0.02em;
     }
 
-    /* 功能 3 列网格 */
-    .feat-grid {
+    /* Features Grid */
+    .features-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border: 2px solid var(--line);
-      background: var(--white);
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
     }
-    .feat-card {
-      padding: 24px;
-      border-right: 2px solid var(--line);
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 22px;
+      box-shadow: 4px 4px 0 var(--ink);
     }
-    .feat-card:last-child { border-right: none; }
-    .feat-idx {
+    .card-num {
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 800;
-      background: var(--ink);
-      color: var(--white);
-      display: inline-block;
-      padding: 2px 7px;
-      margin-bottom: 14px;
+      color: var(--accent);
+      margin-bottom: 8px;
     }
-    .feat-card h3 {
-      font-size: 17px;
+    .card h3 {
+      font-size: 18px;
       font-weight: 800;
       margin-bottom: 8px;
     }
-    .feat-card p {
+    .card p {
       font-size: 14px;
       color: var(--muted);
     }
 
-    /* 定价 2 列网格 */
-    .price-grid {
+    /* Pricing */
+    .pricing-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 18px;
+      align-items: stretch;
     }
     .price-card {
-      background: var(--white);
-      border: 2px solid var(--line);
-      padding: 28px;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 26px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      box-shadow: 4px 4px 0 var(--ink);
     }
     .price-card.pro {
-      background: var(--ink);
-      color: var(--white);
-      box-shadow: 8px 8px 0 var(--accent);
+      box-shadow: 5px 5px 0 var(--accent);
     }
-    .price-tier {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .price-val {
-      font-family: var(--mono);
-      font-size: 40px;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 6px;
-    }
-    .price-val span {
-      font-size: 15px;
-      font-weight: 500;
-      opacity: 0.7;
-    }
-    .price-desc {
-      font-size: 13.5px;
-      opacity: 0.8;
-      margin-bottom: 20px;
-    }
-    .price-list {
-      list-style: none;
-      margin-bottom: 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 14px;
-    }
-    .price-list li::before {
-      content: "■";
-      color: var(--accent);
-      margin-right: 9px;
-      font-size: 10px;
-    }
-
-    /* 条款与退款 */
-    .policy-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-    .policy-box {
-      background: var(--white);
-      border: 2px solid var(--line);
-      padding: 22px 24px;
-    }
-    .policy-box h3 {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .policy-box p {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .policy-box p:last-child { margin-bottom: 0; }
-    .policy-box a {
-      color: var(--ink);
-      font-weight: 700;
-      text-decoration: underline;
-    }
-
-    /* 页脚 */
-    footer {
-      padding: 36px 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .foot-inner {
+    .plan-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .plan-name {
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .plan-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border: 1.5px solid var(--ink);
+      background: var(--bg);
+    }
+    .plan-chip.orange {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .price-figure {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .price-num {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .price-unit {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .price-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--ink);
+    }
+    .feature-list {
+      list-style: none;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+    .feature-list li::before {
+      content: "✓ ";
+      color: var(--accent);
+      font-weight: 900;
+      margin-right: 4px;
+    }
+
+    /* Crypto Pay Panel */
+    .pay-box {
+      margin-top: auto;
+      background: var(--bg);
+      border: 1.5px solid var(--ink);
+      padding: 16px;
+    }
+    .pay-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .addr-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+    .addr-code {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 9px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      overflow-x: auto;
+      white-space: nowrap;
+      user-select: all;
+    }
+    .copy-btn {
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--accent); }
+    .copy-btn.copied { background: #047857; }
+
+    .chain-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      margin-bottom: 10px;
+    }
+    .chain-table th,
+    .chain-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #D8D5CE;
+      border-right: 1px solid #D8D5CE;
+      text-align: left;
+    }
+    .chain-table th:last-child,
+    .chain-table td:last-child { border-right: none; }
+    .chain-table tr:last-child td { border-bottom: none; }
+    .chain-table th {
+      background: var(--ink);
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .warn-line {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #9A2A12;
+      background: #FFF1ED;
+      border: 1px solid var(--accent);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .contracts-details {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .contracts-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+      user-select: none;
+    }
+    .contracts-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+      word-break: break-all;
+      background: var(--card);
+      border: 1px solid #CCCCCC;
+      padding: 8px 10px;
+    }
+
+    /* Steps */
+    .steps-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 14px;
     }
-    .foot-links {
+    .step-box {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 18px;
+    }
+    .step-idx {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 2px 8px;
+      margin-bottom: 10px;
+    }
+    .step-box h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .step-box p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* FAQ */
+    .faq-list {
       display: flex;
-      gap: 18px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--card);
+      border: 1.5px solid var(--ink);
+      padding: 16px 20px;
+    }
+    .faq-item summary {
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .faq-item summary::after {
+      content: "+";
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--accent);
+      font-weight: 900;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #CCCCCC;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 32px 0 42px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
       flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
     }
-    .foot-links a {
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 700;
       color: var(--ink);
-      font-weight: 600;
-      text-decoration: none;
     }
-    .foot-links a:hover { color: var(--accent); }
+    .footer-links a:hover { color: var(--accent); }
 
     @media (max-width: 820px) {
-      .hero-grid, .feat-grid, .price-grid, .policy-grid {
-        grid-template-columns: 1fr;
-      }
-      .feat-card {
-        border-right: none;
-        border-bottom: 2px solid var(--line);
-      }
-      .feat-card:last-child { border-bottom: none; }
-      .nav-links a { display: none; }
+      .nav-links { display: none; }
+      .features-grid,
+      .pricing-grid,
+      .steps-grid { grid-template-columns: 1fr; }
+      .hero { padding: 44px 0 38px; }
+      .section { padding: 40px 0; }
     }
   </style>
 </head>
 <body>
-  <header>
+  <header class="nav-wrap">
     <div class="container nav">
       <a href="#" class="brand">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -411,15 +532,20 @@
           <path d="M3 18.5L18.5 3L21 5.5L5.5 21L3 18.5Z" fill="#FF4F28"/>
         </svg>
         <span>Tweet Cleaner</span>
+        <span class="ver-pill">v2.3.0</span>
       </a>
-      <div class="nav-links">
-        <a href="#features" data-i18n="navFeatures">Features</a>
-        <a href="#pricing" data-i18n="navPricing">Pricing</a>
-        <a href="#terms" data-i18n="navTerms">Refund &amp; Terms</a>
-        <a href="./privacy.html" data-i18n="navPrivacy">Privacy</a>
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button class="lang-btn active" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="zh">中文</button>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#features" data-i18n="navFeatures">功能</a>
+          <a href="#pricing" data-i18n="navPricing">定价与核销</a>
+          <a href="#faq" data-i18n="navFaq">常见问题</a>
+          <a href="privacy.html" data-i18n="navPrivacy">隐私政策</a>
+        </nav>
+        <div class="lang-group" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="zh-CN">简</button>
+          <button class="lang-btn" data-lang="zh-TW">繁</button>
+          <button class="lang-btn" data-lang="en">EN</button>
         </div>
       </div>
     </div>
@@ -427,261 +553,196 @@
 
   <main>
     <!-- Hero -->
-    <div class="hero">
-      <div class="container hero-grid">
-        <div>
-          <span class="eyebrow" data-i18n="heroEyebrow">CHROME EXTENSION FOR X (TWITTER)</span>
-          <h1 data-i18n="heroTitle">Clean X.<br/>Stay Safe.</h1>
-          <p data-i18n="heroDesc">
-            Safely batch delete old tweets, undo historical reposts, and unfollow non-mutual accounts with human-like random delays. 100% local execution inside your browser.
-          </p>
-          <div class="cta-group">
-            <a href="#pricing" class="btn btn-primary" data-i18n="heroCtaPro">Get Pro — $3/mo ↗</a>
-            <a href="#features" class="btn btn-secondary" data-i18n="heroCtaFree">Explore Features</a>
-          </div>
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow" data-i18n="heroBadge">CHROME EXTENSION · LOCAL-FIRST · ON-CHAIN PRO</div>
+        <h1 data-i18n="heroTitle">安全批量清理 X（Twitter）历史推文、转推与关注列表</h1>
+        <p class="hero-sub" data-i18n="heroSub">
+          纯浏览器本地运行，无需交出 X 密码或申请 API 密钥。免费版每日 50 次额度；Pro 通行证支持 BSC / Base / Polygon 直转 3 USDT 或 USDC，填入交易哈希自动核销解锁 30 天无限清理。
+        </p>
+        <div class="cta-row">
+          <a href="#pricing" class="btn btn-primary" data-i18n="heroCtaPrimary">升级 Pro（3 USDT/USDC · 30 天）</a>
+          <a href="https://github.com/NeroYauRopz/Tweet-Cleaner" target="_blank" rel="noopener" class="btn btn-ghost" data-i18n="heroCtaSecondary">查看 GitHub 仓库 ↗</a>
         </div>
-
-        <div class="mock-deck" aria-hidden="true">
-          <div class="mock-top">
-            <span>Tweet Cleaner</span>
-            <span class="mock-tag">PRO ACTIVE</span>
-          </div>
-          <div class="mock-body">
-            <div class="mock-stat">
-              <strong>34 / 50</strong>
-              <span>100% LOCAL</span>
-            </div>
-            <div class="mock-bar"><span></span></div>
-            <div class="mock-rows">
-              <div class="mock-row"><span>RANDOM COOLDOWN</span><b>4–8s</b></div>
-              <div class="mock-row"><span>MUTUAL PROTECTION</span><b>ON</b></div>
-              <div class="mock-row"><span>DATA UPLOADED</span><b>ZERO</b></div>
-            </div>
-          </div>
+        <div class="hero-meta">
+          <span data-i18n="meta1">不上传 X 账号数据与推文内容</span>
+          <span data-i18n="meta2">拟人化随机冷却，降低风控风险</span>
+          <span data-i18n="meta3">无需连接钱包、无需授权签名、非自动续费</span>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Features -->
-    <section id="features">
+    <section id="features" class="section">
       <div class="container">
-        <div class="sec-head">
-          <span class="sec-num">01 / FEATURES</span>
-          <h2 data-i18n="featTitle">Precision Cleanup, Built for Account Safety</h2>
+        <div class="section-head">
+          <div>
+            <span class="section-tag" data-i18n="featTag">CORE FEATURES</span>
+            <h2 class="section-title" data-i18n="featTitle">专为日常 X 账号整理设计的控制面板</h2>
+          </div>
         </div>
-
-        <div class="feat-grid">
-          <div class="feat-card">
-            <span class="feat-idx">01</span>
-            <h3 data-i18n="f1Title">Batch Delete Tweets &amp; Reposts</h3>
-            <p data-i18n="f1Desc">Automatically scan your X profile timeline to delete your own posts and undo historical reposts in one click.</p>
+        <div class="features-grid">
+          <div class="card">
+            <div class="card-num">01 / POSTS &amp; REPOSTS</div>
+            <h3 data-i18n="f1Title">批量清理推文与取消转推</h3>
+            <p data-i18n="f1Desc">直接在 X 网页版悬浮面板中一键启动批量删除历史推文与撤销转推，过程实时可视化，可随时暂停或继续。</p>
           </div>
-          <div class="feat-card">
-            <span class="feat-idx">02</span>
-            <h3 data-i18n="f2Title">Smart Unfollow &amp; Mutual Guard</h3>
-            <p data-i18n="f2Desc">Clean up your Following list in batches while automatically detecting and keeping mutual friends ("Follows you").</p>
+          <div class="card">
+            <div class="card-num">02 / SMART UNFOLLOW</div>
+            <h3 data-i18n="f2Title">智能批量取关（互关保护）</h3>
+            <p data-i18n="f2Desc">按页面状态识别已关注账号，支持跳过互相关注的好友，帮你干净利落地整理时间线与关注名单。</p>
           </div>
-          <div class="feat-card">
-            <span class="feat-idx">03</span>
-            <h3 data-i18n="f3Title">Human-Like Delays &amp; 100% Local</h3>
-            <p data-i18n="f3Desc">Random cooldown intervals simulate natural browsing to reduce rate-limit risks. Runs locally with zero X credentials uploaded.</p>
+          <div class="card">
+            <div class="card-num">03 / ANTI-BAN PACING</div>
+            <h3 data-i18n="f3Title">拟人化防封冷却节奏</h3>
+            <p data-i18n="f3Desc">内置随机操作间隔与节奏控制；升级 Pro 后可解锁自定义冷却时间，在效率与账号安全间灵活平衡。</p>
+          </div>
+          <div class="card">
+            <div class="card-num">04 / LOCAL-FIRST PRIVACY</div>
+            <h3 data-i18n="f4Title">本地执行与多语言界面</h3>
+            <p data-i18n="f4Desc">清理逻辑完全在你当前打开的浏览器标签页内运行，原生支持简体中文、繁體中文与 English 一键切换。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Pricing -->
-    <section id="pricing">
+    <!-- Pricing & On-chain Verification -->
+    <section id="pricing" class="section">
       <div class="container">
-        <div class="sec-head">
-          <span class="sec-num">02 / PRICING</span>
-          <h2 data-i18n="priceTitle">Simple, Transparent Pricing</h2>
+        <div class="section-head">
+          <div>
+            <span class="section-tag" data-i18n="priceTag">PRICING &amp; ON-CHAIN PASS</span>
+            <h2 class="section-title" data-i18n="priceTitle">简单透明，3 USDT / USDC 畅享 30 天 Pro</h2>
+          </div>
         </div>
 
-        <div class="price-grid">
+        <div class="pricing-grid">
           <!-- Free Plan -->
           <div class="price-card">
-            <div>
-              <div class="price-tier">FREE PLAN</div>
-              <div class="price-val">$0 <span data-i18n="perForever">/ forever</span></div>
-              <p class="price-desc" data-i18n="freeDesc">Ideal for occasional light cleanup.</p>
-              <ul class="price-list">
-                <li data-i18n="freeItem1">50 actions per day (shared across tweets &amp; unfollows, resets daily at 00:00)</li>
-                <li data-i18n="freeItem2">Delete tweets, undo reposts &amp; smart unfollow</li>
-                <li data-i18n="freeItem3">Automatic mutual friend protection</li>
-                <li data-i18n="freeItem4">Default 4–8s human-like anti-ban delay</li>
-              </ul>
+            <div class="plan-top">
+              <span class="plan-name">FREE</span>
+              <span class="plan-chip" data-i18n="freeChip">永久免费</span>
             </div>
-            <a href="#contact" class="btn btn-secondary" style="justify-content:center;" data-i18n="freeBtn">Install Chrome Extension</a>
+            <div class="price-figure">
+              <span class="price-num">0 U</span>
+              <span class="price-unit" data-i18n="freeUnit">/ 无需付款</span>
+            </div>
+            <p class="price-note" data-i18n="freeNote">适合轻量级日常账号清理，装好即用。</p>
+            <ul class="feature-list">
+              <li data-i18n="freeL1">每日 50 次共享清理额度（推文 + 转推 + 取关）</li>
+              <li data-i18n="freeL2">支持互关保护与悬浮控制面板</li>
+              <li data-i18n="freeL3">基础拟人化防封冷却节奏</li>
+              <li data-i18n="freeL4">本地浏览器运行，不上传 X 账号数据</li>
+            </ul>
+            <a href="https://github.com/NeroYauRopz/Tweet-Cleaner" target="_blank" rel="noopener" class="btn btn-ghost" style="margin-top:auto;" data-i18n="freeBtn">安装插件免费使用</a>
           </div>
 
           <!-- Pro Plan -->
           <div class="price-card pro">
-            <div>
-              <div class="price-tier">PRO MONTHLY</div>
-              <div class="price-val">$3 <span data-i18n="perMonth">/ month</span></div>
-              <p class="price-desc" data-i18n="proDesc">For power users resetting large timelines &amp; following lists.</p>
-              <ul class="price-list">
-                <li data-i18n="proItem1">Unlimited daily tweet deletions, repost undos &amp; unfollows</li>
-                <li data-i18n="proItem2">Custom batch limits (30 / 50 / 100 / Unlimited)</li>
-                <li data-i18n="proItem3">Customizable random cooldown intervals</li>
-                <li data-i18n="proItem4">Activate on up to 3 devices · Cancel anytime</li>
-              </ul>
+            <div class="plan-top">
+              <span class="plan-name">PRO PASS</span>
+              <span class="plan-chip orange" data-i18n="proChip">链上直转 · 自动核销</span>
             </div>
-            <!-- 上线后把 href 替换为你的 Lemon Squeezy Checkout URL -->
-            <a href="https://yourstore.lemonsqueezy.com/buy/your-product-slug" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content:center;" data-i18n="proBtn">Subscribe to Pro ($3/mo) ↗</a>
+            <div class="price-figure">
+              <span class="price-num">3 U</span>
+              <span class="price-unit" data-i18n="proUnit">USDT 或 USDC / 30 天（到期不自动扣费）</span>
+            </div>
+            <p class="price-note" data-i18n="proNote">单次转账解锁 30 天完整功能，无需信用卡、无需连接钱包授权。</p>
+            <ul class="feature-list">
+              <li data-i18n="proL1">无限次清理推文、撤销转推与批量取关</li>
+              <li data-i18n="proL2">解锁自定义冷却延迟参数</li>
+              <li data-i18n="proL3">提交交易哈希（TXID）自动查链秒开权限</li>
+              <li data-i18n="proL4">0 平台附加手续费（仅需极低链上 Gas）</li>
+            </ul>
+
+            <div class="pay-box">
+              <div class="pay-label">
+                <span data-i18n="addrLabel">EVM 统一收款地址（BSC / Base / Polygon）</span>
+              </div>
+              <div class="addr-row">
+                <code id="wallet-addr" class="addr-code">0xB0146807056862761c9F264e251c15883b6cC8F6</code>
+                <button id="copy-addr-btn" class="copy-btn" type="button" data-i18n="copyBtn">复制地址</button>
+              </div>
+
+              <table class="chain-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="thChain">网络</th>
+                    <th data-i18n="thToken">支持代币</th>
+                    <th data-i18n="thGas">参考 Gas</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>BSC (BEP20)</strong></td>
+                    <td>USDT / USDC</td>
+                    <td data-i18n="gasLow">极低（通常几美分）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Base</strong></td>
+                    <td><strong data-i18n="baseOnly">仅限 USDC (Native)</strong></td>
+                    <td data-i18n="gasUltra">极低（通常 &lt; $0.01）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Polygon</strong></td>
+                    <td>USDT / USDC (Native)</td>
+                    <td data-i18n="gasLow2">极低（通常几美分内）</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="warn-line" data-i18n="payWarn">
+                重要提示：① 核销门槛为实际到账 ≥ 2.95 U（已预留 0.05 U 尾数容差）；若从交易所提币，请确保扣除提币费后到账达标。② Base 网络目前仅自动校验 Native USDC，请勿在 Base 转入 USDT。
+              </div>
+
+              <details class="contracts-details">
+                <summary data-i18n="contractsSummary">查看已支持的官方稳定币合约地址</summary>
+                <div class="contracts-list">
+                  <div>BSC USDT: 0x55d398326f99059ff775485246999027b3197955</div>
+                  <div>BSC USDC: 0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d</div>
+                  <div>Base USDC: 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913</div>
+                  <div>Polygon USDT: 0xc2132d05d31c914a87c6611c10748aeb04b58e8f</div>
+                  <div>Polygon USDC (Native): 0x3c499c542cef5e3811e1192ce70d8cc03d5c3359</div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-step guide -->
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-idx">STEP 01</span>
+            <h4 data-i18n="s1Title">转账 3 USDT / USDC</h4>
+            <p data-i18n="s1Desc">复制上方收款地址，选择 BSC、Base（仅 USDC）或 Polygon 网络向该地址转入 3 U。</p>
+          </div>
+          <div class="step-box">
+            <span class="step-idx">STEP 02</span>
+            <h4 data-i18n="s2Title">复制交易哈希（TXID）</h4>
+            <p data-i18n="s2Desc">等待链上确认成功后，在钱包或交易所提币详情中复制 0x 开头的 66 位交易哈希。</p>
+          </div>
+          <div class="step-box">
+            <span class="step-idx">STEP 03</span>
+            <h4 data-i18n="s3Title">插件弹窗内一键核销</h4>
+            <p data-i18n="s3Desc">点击浏览器右上角 Tweet Cleaner 图标，选对网络、粘贴 TXID 并点击「核销」，自动解锁 30 天 Pro。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Refund, Terms & Contact -->
-    <section id="terms">
+    <!-- FAQ -->
+    <section id="faq" class="section">
       <div class="container">
-        <div class="sec-head">
-          <span class="sec-num">03 / POLICIES &amp; SUPPORT</span>
-          <h2 data-i18n="policyTitle">Refund Policy, Privacy &amp; Contact</h2>
-        </div>
-
-        <div class="policy-grid">
-          <div class="policy-box">
-            <h3 data-i18n="refundHeading">7-Day Refund Policy &amp; Cancellation</h3>
-            <p data-i18n="refundP1">
-              Tweet Cleaner Pro is billed monthly at $3 USD via our Merchant of Record, Lemon Squeezy. You may cancel your subscription at any time through the billing portal in the extension popup, and you will retain Pro access until the end of your current billing cycle.
-            </p>
-            <p data-i18n="refundP2">
-              If the extension does not work as described or you are unsatisfied, contact us within 7 days of purchase for a full refund—no hassle.
-            </p>
-          </div>
-
-          <div class="policy-box" id="contact">
-            <h3 data-i18n="contactHeading">Privacy &amp; Support</h3>
-            <p data-i18n="contactP1">
-              Tweet Cleaner runs 100% locally in your browser. We never collect, store, or transmit your X credentials, tweets, or following lists. License keys are only verified against Lemon Squeezy's official API. Read our full <a href="./privacy.html">Privacy Policy</a>.
-            </p>
-            <p data-i18n="contactP2">
-              Need help, billing support, or a refund? Email us at <a href="mailto:nerottf@gmail.com">nerottf@gmail.com</a> (typical response within 24–48 hours).
-            </p>
+        <div class="section-head">
+          <div>
+            <span class="section-tag">FAQ</span>
+            <h2 class="section-title" data-i18n="faqTitle">常见问题</h2>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <footer>
-    <div class="container foot-inner">
-      <div>
-        <strong>Tweet Cleaner</strong> &copy; 2026 ·
-        <span data-i18n="disclaimer">Independent browser extension. Not affiliated with X Corp.</span>
-      </div>
-      <div class="foot-links">
-        <a href="./privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
-        <a href="#terms" data-i18n="navTerms">Refund Policy</a>
-        <a href="mailto:nerottf@gmail.com">nerottf@gmail.com</a>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    const I18N = {
-      en: {
-        navFeatures: "Features",
-        navPricing: "Pricing",
-        navTerms: "Refund & Terms",
-        navPrivacy: "Privacy",
-        heroEyebrow: "CHROME EXTENSION FOR X (TWITTER)",
-        heroTitle: "Clean X.<br/>Stay Safe.",
-        heroDesc: "Safely batch delete old tweets, undo historical reposts, and unfollow non-mutual accounts with human-like random delays. 100% local execution inside your browser.",
-        heroCtaPro: "Get Pro — $3/mo ↗",
-        heroCtaFree: "Explore Features",
-        featTitle: "Precision Cleanup, Built for Account Safety",
-        f1Title: "Batch Delete Tweets & Reposts",
-        f1Desc: "Automatically scan your X profile timeline to delete your own posts and undo historical reposts in one click.",
-        f2Title: "Smart Unfollow & Mutual Guard",
-        f2Desc: "Clean up your Following list in batches while automatically detecting and keeping mutual friends (\"Follows you\").",
-        f3Title: "Human-Like Delays & 100% Local",
-        f3Desc: "Random cooldown intervals simulate natural browsing to reduce rate-limit risks. Runs locally with zero X credentials uploaded.",
-        priceTitle: "Simple, Transparent Pricing",
-        perForever: "/ forever",
-        perMonth: "/ month",
-        freeDesc: "Ideal for occasional light cleanup.",
-        freeItem1: "50 actions per day (shared across tweets & unfollows, resets daily at 00:00)",
-        freeItem2: "Delete tweets, undo reposts & smart unfollow",
-        freeItem3: "Automatic mutual friend protection",
-        freeItem4: "Default 4–8s human-like anti-ban delay",
-        freeBtn: "Install Chrome Extension",
-        proDesc: "For power users resetting large timelines & following lists.",
-        proItem1: "Unlimited daily tweet deletions, repost undos & unfollows",
-        proItem2: "Custom batch limits (30 / 50 / 100 / Unlimited)",
-        proItem3: "Customizable random cooldown intervals",
-        proItem4: "Activate on up to 3 devices · Cancel anytime",
-        proBtn: "Subscribe to Pro ($3/mo) ↗",
-        policyTitle: "Refund Policy, Privacy & Contact",
-        refundHeading: "7-Day Refund Policy & Cancellation",
-        refundP1: "Tweet Cleaner Pro is billed monthly at $3 USD via our Merchant of Record, Lemon Squeezy. You may cancel your subscription at any time through the billing portal in the extension popup, and you will retain Pro access until the end of your current billing cycle.",
-        refundP2: "If the extension does not work as described or you are unsatisfied, contact us within 7 days of purchase for a full refund—no hassle.",
-        contactHeading: "Privacy & Support",
-        contactP1: "Tweet Cleaner runs 100% locally in your browser. We never collect, store, or transmit your X credentials, tweets, or following lists. License keys are only verified against Lemon Squeezy's official API. Read our full <a href=\"./privacy.html\">Privacy Policy</a>.",
-        contactP2: "Need help, billing support, or a refund? Email us at <a href=\"mailto:nerottf@gmail.com\">nerottf@gmail.com</a> (typical response within 24–48 hours).",
-        disclaimer: "Independent browser extension. Not affiliated with X Corp."
-      },
-      zh: {
-        navFeatures: "核心功能",
-        navPricing: "订阅定价",
-        navTerms: "退款与条款",
-        navPrivacy: "隐私政策",
-        heroEyebrow: "X (TWITTER) 安全清理 CHROME 插件",
-        heroTitle: "安全清理 X，<br/>一刀切净。",
-        heroDesc: "内置拟人化随机冷却延迟，安全批量删除历史推文、取消转推并智能清理单向关注。100% 本地浏览器运行，零账号数据上传。",
-        heroCtaPro: "升级 Pro — $3/月 ↗",
-        heroCtaFree: "了解功能",
-        featTitle: "精准可控，为账号安全而生",
-        f1Title: "批量删推与取消转推",
-        f1Desc: "在个人主页自动扫描并一键删除本人历史推文，支持同步撤销历史转推（Repost）。",
-        f2Title: "智能取关与互关保护",
-        f2Desc: "在关注列表页批量清理单向关注，自动识别并保留“关注了你”的互关好友。",
-        f3Title: "拟人冷却 · 纯本地运行",
-        f3Desc: "通过随机操作间隔模拟真实浏览节奏，降低风控风险；全程在本地标签页执行，无需账号密码或 API 密钥。",
-        priceTitle: "清晰透明的定价方案",
-        perForever: "/ 永久免费",
-        perMonth: "/ 月",
-        freeDesc: "适合日常轻度整理与体验核心功能。",
-        freeItem1: "每日 50 条共享额度（推文清理与取消关注共用，次日 00:00 重置）",
-        freeItem2: "支持删除推文、取消转推与批量取关",
-        freeItem3: "自动识别并保护互关好友",
-        freeItem4: "内置默认 4–8 秒拟人防风控冷却",
-        freeBtn: "安装 Chrome 插件",
-        proDesc: "适合需要批量重置大量历史推文与关注列表的用户。",
-        proItem1: "无限每日清理额度（推文、转推与取关均不限次）",
-        proItem2: "解锁单次上限预设（30 / 50 / 100 / 不限）",
-        proItem3: "支持自由定制随机冷却延迟区间",
-        proItem4: "支持最多 3 台设备激活 · 随时自助取消续订",
-        proBtn: "订阅 Pro 会员 ($3/月) ↗",
-        policyTitle: "退款条款、隐私与联系我们",
-        refundHeading: "7 天退款保障与自助退订",
-        refundP1: "Tweet Cleaner Pro 采用按月订阅制（$3 美元/月），由官方合作支付商 Lemon Squeezy 处理结算。您可随时通过插件弹窗内的“管理订阅”入口自助取消续费，取消后仍可使用至当期账单结束。",
-        refundP2: "若插件无法按说明正常运行或您对体验不满意，请在购买后 7 天内发邮件联系我们申请全额退款。",
-        contactHeading: "隐私说明与技术支持",
-        contactP1: "Tweet Cleaner 100% 在您的本地浏览器中运行，绝不收集或上传您的 X 账号凭证、推文或关注列表；仅在您主动激活 Pro 时向 Lemon Squeezy 官方接口校验激活码。查看完整 <a href=\"./privacy.html\">隐私政策</a>。",
-        contactP2: "如需技术支持、账单协助或申请退款，请发送邮件至 <a href=\"mailto:nerottf@gmail.com\">nerottf@gmail.com</a>（通常在 24–48 小时内回复）。",
-        disclaimer: "独立开发的第三方浏览器扩展程序，与 X Corp. 无任何官方关联。"
-      }
-    };
-
-    const buttons = document.querySelectorAll(".lang-btn");
-    function setLang(lang) {
-      const dict = I18N[lang] || I18N.en;
-      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-      buttons.forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.innerHTML = dict[key];
-      });
-    }
-
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => setLang(btn.dataset.lang));
-    });
-  </script>
-</body>
-</html>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="q1">需要连接 MetaMask 或授权签名吗？</summary>
+            <p data-i18n="a1">不需要。本插件采用纯链上转账 + TXID 校验方案，不调用任何钱包连接弹窗，也不要求任何代币授权（Approve）或签名，不接触你的私钥与助记词。</p>
+          </details>
+          <details class="faq-
